@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Salary Predictor</title>
+  <meta name="description" content="Employee Salary Predictor estimating salary based on experience, education, job role, location, company size, work mode, and skills.">
+  <meta property="og:title" content="Salary Predictor">
+  <meta property="og:description" content="Employee Salary Predictor estimating salary based on experience, education, job role, location, company size, work mode, and skills.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#predictor" class="brand-link" id="brandHomeLink">
+        <span class="brand-logo-wrap">
+          <img src="AICTE logo.jpeg" alt="AICTE Emblem" class="brand-logo" referrerpolicy="no-referrer">
+        </span>
+        <span class="brand-title">Salary Predictor</span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Primary sections">
+        <button type="button" class="nav-tab is-active" data-view-tab="predictor" aria-current="page">Predictor</button>
+        <button type="button" class="nav-tab" data-view-tab="compare">Compare</button>
+        <button type="button" class="nav-tab" data-view-tab="history">History <span class="nav-count mono" id="historyCountBadge">0</span></button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="printReportBtn">Print Report</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Internship Header & Workspace Controls -->
+    <section class="intro-strip" aria-label="Project overview and workspace controls">
+      <div class="intro-identity">
+        <div class="intro-logo-frame">
+          <img src="AICTE logo.jpeg" alt="All India Council for Technical Education Logo" class="intro-logo" referrerpolicy="no-referrer">
+        </div>
+        <div class="intro-copy">
+          <h1 class="page-title">Employee Salary Predictor</h1>
+          <p class="meta-line">
+            <span>Internship Project</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Edunet Foundation in collaboration with AICTE and IBM</span>
+          </p>
+          <p class="meta-line meta-line-sub">
+            <span>Name: JITENDRA</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>University: RTU KOTA</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="mono">ID: STU67d28d8d705881741852045</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="workspace-toolbar" aria-label="Display preferences">
+        <div class="segmented-control" role="group" aria-label="Currency display mode">
+          <button type="button" class="seg-btn is-active" data-currency-mode="AUTO" aria-pressed="true">Auto</button>
+          <button type="button" class="seg-btn" data-currency-mode="INR" aria-pressed="false">INR (₹)</button>
+          <button type="button" class="seg-btn" data-currency-mode="USD" aria-pressed="false">USD ($)</button>
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm theme-toggle" id="themeToggleBtn" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <span id="themeToggleLabel">Dark Mode</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: PREDICTOR -->
+    <section id="view-predictor" class="view-panel" aria-label="Salary predictor workspace">
+      <div class="predictor-grid">
+        <!-- Left Panel: Input Form -->
+        <div class="surface-panel form-panel">
+          <div class="panel-header">
+            <h2 class="section-title">Candidate Profile</h2>
+            <p class="section-desc">Adjust experience, credentials, and tech stack for live estimation.</p>
+          </div>
+
+          <form id="salaryForm" novalidate>
+            <div class="form-group">
+              <div class="label-row">
+                <label for="experience">Years of Experience</label>
+                <span class="value-readout mono" id="experienceReadout">3 yrs</span>
+              </div>
+              <div class="slider-combo">
+                <input type="range" id="experienceSlider" min="0" max="40" step="0.5" value="3" aria-label="Years of Experience Slider">
+                <input type="number" id="experience" min="0" max="40" step="0.5" value="3" required class="mono number-compact">
+              </div>
+              <div class="range-ticks mono">
+                <span>0 yrs</span>
+                <span>10 yrs</span>
+                <span>20 yrs</span>
+                <span>30 yrs</span>
+                <span>40 yrs</span>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="education">Education Level</label>
+                <select id="education" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="location">Location</label>
+                <select id="location" required></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="role">Job Role</label>
+              <select id="role" required></select>
+            </div>
+
+            <div class="form-group">
+              <span class="field-label" id="companySizeLabel">Company Size</span>
+              <div class="option-group" id="companySizeGroup" role="group" aria-labelledby="companySizeLabel"></div>
+            </div>
+
+            <div class="form-group">
+              <span class="field-label" id="workModeLabel">Work Mode</span>
+              <div class="option-group" id="workModeGroup" role="group" aria-labelledby="workModeLabel"></div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <span class="field-label" id="skillsLabel">Skills &amp; Tech Stack</span>
+                <span class="muted-hint mono" id="skillsCountReadout">2 selected</span>
+              </div>
+              <div class="skills-grid" id="skillsGroup" role="group" aria-labelledby="skillsLabel"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block" id="predictSubmitBtn">Predict &amp; Save to History</button>
+              <button type="button" class="btn btn-secondary" id="resetBtn">Reset</button>
+            </div>
+            <p class="save-feedback" id="saveFeedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <!-- Right Panel: Live Results, Breakdown & 10-Year Growth -->
+        <div class="surface-panel results-panel" id="resultsPanel">
+          <div class="result-hero">
+            <div class="result-hero-top">
+              <div>
+                <p class="kicker-text" id="resultProfileSummary">Software Engineer · India · MNC / Enterprise · Hybrid</p>
+                <h2 class="section-title">Estimated Annual Compensation</h2>
+              </div>
+              <div class="result-currency-note mono" id="activeCurrencyNote">Auto · INR (₹)</div>
+            </div>
+
+            <div class="salary-headline-row">
+              <span class="salary-figure mono" id="predictedSalary">₹0</span>
+              <span class="salary-unit" id="predictedSalaryUnit">/ year</span>
+            </div>
+
+            <div class="metrics-strip">
+              <div class="metric-cell">
+                <span class="metric-label">Expected Market Range</span>
+                <span class="metric-value mono" id="salaryRange">-</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Exact Annual Gross</span>
+                <span class="metric-value mono" id="exactAnnualSalary">-</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Estimated Monthly Gross</span>
+                <span class="metric-value mono" id="monthlySalary">-</span>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="sendToCompareBtn">Compare This Profile</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="exportCurrentCsvBtn">Download CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="printFromResultBtn">Save PDF / Print</button>
+            </div>
+          </div>
+
+          <hr class="panel-divider">
+
+          <div class="stage3d-section" aria-label="Interactive 3D compensation visualization">
+            <div class="stage3d-header">
+              <div>
+                <h3 class="subsection-title">Interactive 3D Compensation Stage</h3>
+                <p class="muted-hint">Drag to orbit · Scroll to zoom · Click any 3D pillar to inspect</p>
+              </div>
+              <div class="stage3d-controls">
+                <div class="segmented-control segmented-compact" role="group" aria-label="3D visualization mode">
+                  <button type="button" class="seg-btn is-active" data-3d-mode="breakdown" aria-pressed="true">3D Breakdown</button>
+                  <button type="button" class="seg-btn" data-3d-mode="growth" aria-pressed="false">3D Growth</button>
+                </div>
+                <div class="segmented-control segmented-compact" role="group" aria-label="3D camera angle">
+                  <button type="button" class="seg-btn is-active" data-3d-camera="isometric" aria-pressed="true">Iso</button>
+                  <button type="button" class="seg-btn" data-3d-camera="front" aria-pressed="false">Front</button>
+                  <button type="button" class="seg-btn" data-3d-camera="top" aria-pressed="false">Top</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage3d-frame">
+              <div id="salary3dCanvasHost" class="stage3d-viewport"></div>
+              <div class="stage3d-inspector">
+                <div class="stage3d-inspect-main">
+                  <span class="stage3d-inspect-kicker" id="stage3dInspectMeta">Selected 3D Pillar</span>
+                  <div class="stage3d-inspect-row">
+                    <span class="stage3d-inspect-label" id="stage3dInspectLabel">Base Salary</span>
+                    <span class="stage3d-inspect-value mono" id="stage3dInspectValue">-</span>
+                  </div>
+                </div>
+                <div class="stage3d-quick-nav" id="stage3dQuickNav" role="group" aria-label="Select 3D pillar"></div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="panel-divider">
+
+          <div class="analytics-section">
+            <div class="analytics-header">
+              <h3 class="subsection-title">Salary Factor Breakdown</h3>
+              <span class="muted-hint">Exact contribution of each input factor</span>
+            </div>
+            <div id="breakdownChart" class="breakdown-list"></div>
+          </div>
+
+          <hr class="panel-divider">
+
+          <div class="analytics-section">
+            <div class="analytics-header">
+              <h3 class="subsection-title">10-Year Career Growth Projection</h3>
+              <span class="muted-hint">Hover or select any point to inspect projected compensation</span>
+            </div>
+            <div id="growthChart" class="growth-chart-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COMPARE MODE -->
+    <section id="view-compare" class="view-panel hidden" aria-label="Side-by-side salary comparison">
+      <div class="surface-panel compare-panel">
+        <div class="compare-top-bar">
+          <div>
+            <h2 class="section-title">Side-by-Side Scenario Comparison</h2>
+            <p class="section-desc">Compare two roles, locations, company tiers, or skill profiles in real time.</p>
+          </div>
+          <div class="preset-group" role="group" aria-label="Quick comparison presets">
+            <button type="button" class="btn btn-secondary btn-sm" data-compare-preset="india-vs-remote">India vs Remote</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-compare-preset="swe-vs-pm">SWE vs Product Mgr</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-compare-preset="startup-vs-mnc">Startup vs MNC</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="swapCompareBtn">Swap A ↔ B</button>
+          </div>
+        </div>
+
+        <div class="compare-currency-bar">
+          <span class="muted-hint">Comparison currency:</span>
+          <span class="mono result-currency-note" id="compareCurrencyNote">USD ($)</span>
+        </div>
+
+        <div class="compare-inputs-grid">
+          <div class="compare-column" data-scenario="A">
+            <div class="compare-col-header">
+              <h3 class="subsection-title">Scenario A</h3>
+              <span class="compare-figure mono" id="compareSalaryA">-</span>
+            </div>
+            <div class="compare-form-grid">
+              <div class="form-group">
+                <label for="compareExpA">Experience (Years)</label>
+                <input type="number" id="compareExpA" min="0" max="40" step="0.5" value="3" class="mono">
+              </div>
+              <div class="form-group">
+                <label for="compareEduA">Education</label>
+                <select id="compareEduA"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareRoleA">Job Role</label>
+                <select id="compareRoleA"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareLocA">Location</label>
+                <select id="compareLocA"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareSizeA">Company Size</label>
+                <select id="compareSizeA"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareModeA">Work Mode</label>
+                <select id="compareModeA"></select>
+              </div>
+            </div>
+            <div class="form-group compare-skills-wrap">
+              <span class="field-label">Scenario A Skills</span>
+              <div class="skills-grid skills-grid-compact" id="compareSkillsA" role="group" aria-label="Scenario A Skills"></div>
+            </div>
+          </div>
+
+          <div class="compare-column" data-scenario="B">
+            <div class="compare-col-header">
+              <h3 class="subsection-title">Scenario B</h3>
+              <span class="compare-figure mono" id="compareSalaryB">-</span>
+            </div>
+            <div class="compare-form-grid">
+              <div class="form-group">
+                <label for="compareExpB">Experience (Years)</label>
+                <input type="number" id="compareExpB" min="0" max="40" step="0.5" value="3" class="mono">
+              </div>
+              <div class="form-group">
+                <label for="compareEduB">Education</label>
+                <select id="compareEduB"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareRoleB">Job Role</label>
+                <select id="compareRoleB"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareLocB">Location</label>
+                <select id="compareLocB"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareSizeB">Company Size</label>
+                <select id="compareSizeB"></select>
+              </div>
+              <div class="form-group">
+                <label for="compareModeB">Work Mode</label>
+                <select id="compareModeB"></select>
+              </div>
+            </div>
+            <div class="form-group compare-skills-wrap">
+              <span class="field-label">Scenario B Skills</span>
+              <div class="skills-grid skills-grid-compact" id="compareSkillsB" role="group" aria-label="Scenario B Skills"></div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="panel-divider">
+
+        <div class="compare-summary-strip">
+          <div class="metric-cell">
+            <span class="metric-label">Higher Compensation</span>
+            <span class="metric-value" id="compareWinnerText">-</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Annual Difference</span>
+            <span class="metric-value mono" id="compareDiffAmount">-</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Percentage Delta</span>
+            <span class="metric-value mono" id="compareDiffPct">-</span>
+          </div>
+        </div>
+
+        <hr class="panel-divider">
+
+        <div class="analytics-section">
+          <div class="analytics-header">
+            <h3 class="subsection-title">Current, 5-Year &amp; 10-Year Comparison</h3>
+            <span class="muted-hint">Side-by-side projected annual compensation</span>
+          </div>
+          <div id="comparisonChart" class="comparison-chart-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HISTORY -->
+    <section id="view-history" class="view-panel hidden" aria-label="Saved prediction history">
+      <div class="surface-panel history-panel">
+        <div class="history-top-bar">
+          <div>
+            <h2 class="section-title">Prediction History</h2>
+            <p class="section-desc">Saved locally in your browser so you can revisit, load, or export past estimates.</p>
+          </div>
+          <div class="history-controls">
+            <input type="search" id="historySearchInput" class="search-input" placeholder="Filter by role, location, or skill..." aria-label="Filter prediction history">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportHistoryCsvBtn">Export CSV</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="clearHistoryBtn">Clear All</button>
+          </div>
+        </div>
+
+        <div id="historyEmptyState" class="empty-state">
+          <h3 class="subsection-title">No saved predictions yet</h3>
+          <p class="section-desc">Run a salary prediction and click "Predict &amp; Save to History" to build your log for reports and comparisons.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="runFirstPredictionBtn">Go to Predictor</button>
+        </div>
+
+        <div id="historyTableWrap" class="table-wrap hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Role &amp; Education</th>
+                <th>Location &amp; Mode</th>
+                <th class="num-col">Exp</th>
+                <th>Skills</th>
+                <th class="num-col">Estimated Salary</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Note: Estimates are simulated from market benchmarks for educational and career planning purposes. Actual offers vary by company and region.</p>
+      <p class="mono">Edunet Foundation · AICTE · IBM Internship Project</p>
+    </div>
+  </footer>
+
+  <!-- Interactive Report Preview & Export Modal (works inside sandboxed iframes) -->
+  <dialog id="reportModal" class="report-modal" aria-labelledby="reportModalTitle">
+    <div class="report-modal-shell">
+      <div class="report-modal-header">
+        <div>
+          <h2 class="section-title" id="reportModalTitle">Salary Estimate Report</h2>
+          <p class="muted-hint">Preview, download as PDF or HTML, copy text, or print directly.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeReportModalBtn" aria-label="Close report preview">Close</button>
+      </div>
+
+      <div class="report-modal-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="downloadPdfReportBtn">Download PDF (.pdf)</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="downloadHtmlReportBtn">Download HTML</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="copyReportTextBtn">Copy Summary</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="nativePrintBtn">Browser Print</button>
+      </div>
+
+      <div id="reportPreviewContent" class="report-preview-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Global Live Status Toast -->
+  <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "name": "Salary Predictor",
+  "description": "Employee Salary Predictor estimating salary based on experience, education, job role, and location.",
+  "requestFramePermissions": []
+}

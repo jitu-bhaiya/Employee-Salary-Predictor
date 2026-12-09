@@ -1,0 +1,18 @@
+{
+  "name": "salary-predictor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Employee Salary Predictor internship project estimating salary based on experience, education, job role, and location.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check js/salaryEngine.js && node --check js/charts.js && node --check js/storage.js && node --check js/reportExport.js && node --check js/scene3dMath.js && node --check js/scene3d.js && node --check js/app.js",
+    "lint": "node --check server.js && node --check js/salaryEngine.js && node --check js/charts.js && node --check js/storage.js && node --check js/reportExport.js && node --check js/scene3dMath.js && node --check js/scene3d.js && node --check js/app.js",
+    "test": "node --test js/salaryEngine.test.mjs js/reportExport.test.mjs js/scene3dMath.test.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "three": "^0.187.0"
+  }
+}
